@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.env
+server/data/
+*.log
+npm-debug.log*
+build
+.vscode
+uploads
