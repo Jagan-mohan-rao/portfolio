@@ -5,7 +5,7 @@ import multer from "multer";
 import { readDbAsync, writeDbAsync } from "../db.js";
 import { withUser } from "../middleware/auth.js";
 import { decryptJson, encryptJson, requireRole } from "../security.js";
-import { createRazorpayOrder, hasRazorpayConfig, verifyRazorpaySignature } from "../services/razorpay.js";
+import { verifyRazorpaySignature } from "../services/razorpay.js";
 import { createId } from "../utils/id.js";
 
 export const messageRouter = Router();
@@ -237,22 +237,10 @@ messageRouter.post("/:id/payment-requests", withUser, requireRole("admin"), asyn
     description,
     milestone,
     dueDate,
-    provider: hasRazorpayConfig() ? "razorpay" : "upi",
-    upiId: process.env.UPI_ID || "jaganrao.1008@upi",
+    provider: "qr",
     status: "requested",
     createdAt: new Date().toISOString()
   };
-
-  if (hasRazorpayConfig()) {
-    const order = await createRazorpayOrder({
-      amount,
-      receipt: request.id,
-      notes: { conversationId: conversation.id, milestone }
-    });
-    request.razorpayOrderId = order.id;
-    request.razorpayOrder = order;
-    request.key = process.env.RAZORPAY_KEY_ID;
-  }
 
   db.paymentRequests.push(request);
   conversation.updatedAt = new Date().toISOString();

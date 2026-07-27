@@ -23,18 +23,16 @@ import {
   Plane,
   Send,
   Shield,
-  Smartphone,
   TrendingUp,
   Utensils,
   Video,
   Volume2,
-  Wallet,
   X
 } from "lucide-react";
 import { apiClient } from "./services/api.js";
 
 const portfolio = {
-  name: "Jagan Rao",
+  name: "Jagan's Portfolio",
   title: "Freelance Video Editor",
   bio: "I edit short-form videos, YouTube content, cinematic event highlights, motion graphics, and graphic design assets for creators and brands.",
   location: "India",
@@ -42,19 +40,21 @@ const portfolio = {
   behanceUrl: "https://www.behance.net/gallery/238100589/PORTFOLIO-VIDEO-EDITOR-JAGAN-RAO",
   vimeoVideos: [
     {
-      title: "Showreel Edit",
-      embed: "https://player.vimeo.com/video/76979871"
+      title: "Video 1",
+      embed: "https://player.vimeo.com/video/1162730078?badge=0&autopause=0&player_id=0&app_id=58479&autoplay=1&muted=1&loop=1"
     },
     {
-      title: "Cinematic Highlight",
-      embed: "https://player.vimeo.com/video/22439234"
+      title: "Video 2",
+      embed: "https://player.vimeo.com/video/1213203886?badge=0&autopause=0&player_id=0&app_id=58479&autoplay=1&muted=1&loop=1"
     },
     {
-      title: "Social Media Edit",
-      embed: "https://player.vimeo.com/video/1084537"
+      title: "Video 3",
+      embed: "https://player.vimeo.com/video/1213203886?title=0&byline=0&portrait=0&badge=0&autopause=0&player_id=0&app_id=58479"
     }
   ]
 };
+
+const PAYMENT_QR_SRC = "/portfolio/payment-qr.png";
 
 export default function App() {
   const [token, setToken] = useState(localStorage.getItem("jp_token") || "");
@@ -299,8 +299,8 @@ function SiteHeader({ user, signedIn, onAuth, onLogout }) {
       </button>
 
       <a className="logo">
-        <span>JR</span>
-        <strong>Jagan Rao</strong>
+        <span>JP</span>
+        <strong>Jagan's Portfolio</strong>
       </a>
 
       <nav className="desktop-nav">
@@ -441,6 +441,15 @@ function PortfolioPage({ signedIn, onAuth, onSend }) {
 }
 
 function VideoShowcase() {
+  useEffect(() => {
+    if (document.getElementById("vimeo-player-api")) return;
+    const script = document.createElement("script");
+    script.id = "vimeo-player-api";
+    script.src = "https://player.vimeo.com/api/player.js";
+    script.async = true;
+    document.body.appendChild(script);
+  }, []);
+
   return (
     <section className="video-showcase" id="videos">
 
@@ -463,10 +472,13 @@ function VideoShowcase() {
             className="vimeo-card"
             key={video.title}
           >
-
             <iframe
-              src={`${video.embed}?title=0&byline=0&portrait=0`}
+              src={video.embed}
               title={video.title}
+              loading="lazy"
+              frameBorder="0"
+              allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share"
+              referrerPolicy="strict-origin-when-cross-origin"
               allowFullScreen
             />
 
@@ -1040,7 +1052,7 @@ function PaymentRequests({ requests = [], viewer = "client", onPaymentStatus, on
           <p>{request.milestone === "remaining" ? "Remaining 50%" : "Advance 50%"} {request.description ? `- ${request.description}` : ""}</p>
           <dl>
             <div><dt>Due date</dt><dd>{request.dueDate || "Discussed in chat"}</dd></div>
-            <div><dt>Provider</dt><dd>{request.provider === "upi" ? `UPI: ${request.upiId}` : "Razorpay"}</dd></div>
+            <div><dt>Payment method</dt><dd>Scan QR code</dd></div>
           </dl>
           {request.status === "paid" && (
             <div className="payment-success-note">
@@ -1110,14 +1122,7 @@ function QuickReply({ onSend, conversation, onUpload }) {
 }
 
 function PaymentPage({ request, onBack, onComplete }) {
-  const [method, setMethod] = useState("Google Pay");
   const [state, setState] = useState(request.status === "paid" ? "paid" : "ready");
-  const methods = [
-    ["PhonePe", Smartphone],
-    ["Google Pay", Wallet],
-    ["Paytm", CreditCard],
-    ["UPI", Smartphone]
-  ];
 
   async function payNow() {
     setState("processing");
@@ -1142,16 +1147,12 @@ function PaymentPage({ request, onBack, onComplete }) {
         </article>
 
         <article className="payment-methods">
-          <h2>Choose payment method</h2>
-          <div className="method-grid">
-            {methods.map(([name, Icon]) => (
-              <button className={method === name ? "active" : ""} type="button" key={name} onClick={() => setMethod(name)}>
-                <Icon size={22} />
-                {name}
-              </button>
-            ))}
+          <h2>Scan QR code to pay</h2>
+          <div className="qr-payment-box">
+            <img src={PAYMENT_QR_SRC} alt="UPI payment QR code" />
+            <p>Scan this QR code with any UPI app and complete the payment.</p>
           </div>
-          {state === "processing" && <div className="processing-loader"><span></span> Verifying payment...</div>}
+          {state === "processing" && <div className="processing-loader"><span></span> Updating payment status...</div>}
           {state === "paid" || request.status === "paid" ? (
             <div className="payment-success-screen">
               <CheckCircle2 size={46} />
@@ -1162,7 +1163,7 @@ function PaymentPage({ request, onBack, onComplete }) {
             </div>
           ) : (
             <button className="pay-now-button" type="button" onClick={payNow}>
-              Pay Rs {request.amount} with {method}
+              I have paid Rs {request.amount}
             </button>
           )}
         </article>

@@ -1,4 +1,4 @@
-# Jagan Rao Portfolio App
+# Jagan's Portfolio App
 
 Full-stack portfolio website for Jagan Rao, video editor and content creator.
 
@@ -13,14 +13,13 @@ The public portfolio is visible to everyone. Messaging, file sharing, payment re
 - Database: MongoDB when configured, local JSON fallback for development
 - File uploads: original-quality uploads with `multer`, no compression
 - Security: Helmet, CORS, rate limiting, encrypted message/file metadata
-- Payments: UPI fallback, optional Razorpay order creation
+- Payments: QR-code UPI payment flow
 
 ## Required Accounts
 
 1. Google Cloud account for OAuth login.
 2. MongoDB Atlas account, recommended for production.
-3. Razorpay account, optional if you want payment gateway checkout.
-4. UPI ID, required if you prefer direct UPI payments.
+3. Payment QR code image for UPI scan-and-pay.
 
 Clerk is not used in this version. The app uses direct Google OAuth so the backend can verify Google ID tokens and keep the admin/client roles in your own database.
 
@@ -92,24 +91,15 @@ DATA_ENCRYPTION_KEY=use-32-or-more-random-characters
 
 ## Payment Setup
 
-For UPI-only payment requests:
+The payment page uses a QR-code-only UPI flow. The active payment QR image is:
 
 ```text
-UPI_ID=yourname@bank
+public/portfolio/payment-qr.png
 ```
 
-For Razorpay checkout:
+Clients scan the QR code with any UPI app and confirm completion in the portal. The app then marks the request as paid and hides the payment screen.
 
-1. Create a Razorpay account.
-2. Get `Key ID` and `Key Secret`.
-3. Add them to `.env`:
-
-```text
-RAZORPAY_KEY_ID=your-key-id
-RAZORPAY_KEY_SECRET=your-key-secret
-```
-
-If Razorpay keys are not configured, payment requests fall back to UPI details.
+True automatic payment confirmation is not possible from a static QR image alone. To make confirmation fully automatic in production, connect a payment provider or banking API that supports server-side callbacks, then update `server/routes/message.routes.js` to mark the matching payment request as paid from a verified webhook event.
 
 ## Admin Account
 
@@ -151,7 +141,6 @@ DATA_ENCRYPTION_KEY=replace-with-32-plus-random-characters
 GOOGLE_CLIENT_ID=your-google-client-id
 VITE_GOOGLE_CLIENT_ID=your-google-client-id
 ADMIN_EMAILS=jaganrao.1008@gmail.com
-UPI_ID=your-upi-id
 ```
 
 4. Start the app:

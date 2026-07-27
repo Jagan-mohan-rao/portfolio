@@ -18,7 +18,7 @@ export function createApp() {
   app.use(rateLimit({ windowMs: 15 * 60 * 1000, limit: 300 }));
 
   app.get("/api/health", (req, res) => {
-    res.json({ ok: true, service: "Jagan Rao Portfolio API" });
+    res.json({ ok: true, service: "Jagan's Portfolio API" });
   });
 
   app.use("/api/auth", authRouter);

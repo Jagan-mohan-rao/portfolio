@@ -8,5 +8,5 @@ const port = process.env.PORT || 4000;
 const app = createApp();
 
 app.listen(port, () => {
-  console.log(`Jagan Rao Portfolio API running on http://localhost:${port}`);
+  console.log(`Jagan's Portfolio API running on http://localhost:${port}`);
 });
