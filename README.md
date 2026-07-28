@@ -23,6 +23,17 @@ The public portfolio is visible to everyone. Messaging, file sharing, payment re
 
 Clerk is not used in this version. The app uses direct Google OAuth so the backend can verify Google ID tokens and keep the admin/client roles in your own database.
 
+<img width="1917" height="917" alt="image" src="https://github.com/user-attachments/assets/3337c395-fa81-4dea-a543-4c0e7b06449c" />
+<img width="1916" height="912" alt="image" src="https://github.com/user-attachments/assets/ab193f32-46b5-41cf-8e72-c1f468840ba4" />
+<img width="1917" height="907" alt="image" src="https://github.com/user-attachments/assets/8f945036-5baa-4256-8386-6b7e6daad2ee" />
+<img width="1903" height="913" alt="image" src="https://github.com/user-attachments/assets/c6a9a2ba-1157-453f-9900-3ae035605827" />
+<img width="1912" height="933" alt="image" src="https://github.com/user-attachments/assets/59993088-e418-4743-9d47-9789dcfe9087" />
+
+
+
+
+
+
 ## Google OAuth Setup
 
 1. Go to [Google Cloud Console](https://console.cloud.google.com/).
